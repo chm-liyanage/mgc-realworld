@@ -1,9 +1,5 @@
 # TRACE — Active Phishing Shield & Autonomous Canary Sandbox
 
-> **CONNEXION '26 — Real World Problem Solving (Stage 01: Preliminary Development Round)**\
-> **Theme:** Cybersecurity and Digital Protection — *Area 1: AI-Powered Phishing Detection and Prevention*\
-> **Team:** Vortex
-
 **TRACE** is an active, explainable AI phishing defense workstation that moves beyond passive "paste text and get a score" checkers. It embeds real-time protection directly inside a high-contrast **Mail & Messages client**, intercepts credentials **mid-keystroke**, and lets users safely detonate suspicious links inside the **MIRAGE Autonomous AI Canary Sandbox**—backed by a live, context-aware **TRACE AI Copilot**.
 
 ---
@@ -34,35 +30,6 @@
 * **API Trace & Forensic Export**\
   Logs every local and live AI call (status, latency, tokens, raw payload) and exports a downloadable JSON **Forensic Brief**.
 
----
-
-## Project Structure
-
-Every source file is intentionally modular and kept strictly **under 500 lines**.
-
-```text
-trace/
-├── index.html          # Application shell, views, Copilot rail, and modals
-├── README.md           # Repository overview and setup instructions
-├── PROJECT_DOCUMENTATION.md  # Official CONNEXION '26 Stage 01 documentation
-├── css/
-│   ├── base.css        # Design tokens, high-contrast theme, header, buttons
-│   ├── layout.css      # Shell grid, list pane, splitters, responsive drawers
-│   ├── shields.css     # Mail, Messages, Oscilloscope, Sandbox, Wiretap styles
-│   └── panels.css      # AI Copilot rail, API Trace drawer, modals, breakpoints
-└── js/
-    ├── config.js       # Helpers, brand/TLD/homoglyph tables, presets, state
-    ├── core.js         # Preferences, font/contrast scaling, API Trace, UI sync
-    ├── forensics.js    # Levenshtein, entropy, URL/mail scoring, secret detector
-    ├── copilot.js      # Context builder, offline & live AI chat engine
-    ├── mail.js         # Mail Shield, Link Lens, Quarantine Curtain, Live Scan
-    ├── messages.js     # Messages Shield, Mid-Keystroke Interceptor, oscilloscope
-    ├── sandbox.js      # MIRAGE Canary automation & Wiretap packet trace
-    └── app.js          # Queue list, modals, model fetcher, brief export, boot
-```
-
----
-
 ## Quick Start (Zero Build Step)
 
 TRACE uses pure HTML, CSS, and ordered classic JavaScript—no Node.js, bundler, or database installation is required.
@@ -87,6 +54,6 @@ TRACE uses pure HTML, CSS, and ordered classic JavaScript—no Node.js, bundler,
 
 ---
 
-## License & Fair Play
+## Adding API Keys
 
-Developed originally by **Team Vortex** for **CONNEXION '26 — Stage 01 (Preliminary Development Round)**. All preloaded phishing emails, domains, SMS threads, and canary credentials are synthetic demonstration artifacts.
+* **You can add your own api keys ( groq api, gemini api, etc.. ) 
