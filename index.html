@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRACE — CONNEXION '26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/shields.css">
+<link rel="stylesheet" href="css/panels.css">
+</head>
+<body data-contrast="standard">
+<header id="topHeader">
+  <div class="hdr-group">
+    <button id="toggleListBtn" class="btn" title="Toggle Inbox / Threads List">Inbox List</button>
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 4.6-2.9 8.7-7 10-4.1-1.3-7-5.4-7-10V6l7-3z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <span class="brand-name">TRACE</span>
+      <span class="brand-tag mono">CONNEXION '26</span>
+    </div>
+    <div class="sep-v"></div>
+    <div class="pill-group" id="modePills">
+      <button data-mode="mail" class="mode-pill active">Mail</button>
+      <button data-mode="messages" class="mode-pill">Messages</button>
+      <button data-mode="sandbox" class="mode-pill">Sandbox</button>
+    </div>
+  </div>
+
+  <div class="hdr-group">
+    <div class="text-stepper" title="Text Size (Ctrl/Cmd +/-/0)">
+      <button id="fsDownBtn" class="step-btn" title="Decrease Text Size">A−</button>
+      <button id="fsResetBtn" class="step-readout mono" title="Reset Text Size (100%)">100%</button>
+      <button id="fsUpBtn" class="step-btn" title="Increase Text Size">A+</button>
+    </div>
+    <button id="contrastBtn" class="btn" title="Toggle High Contrast Mode">Contrast</button>
+    <div class="sep-v"></div>
+    <button id="enginePillBtn" class="engine-pill mono" title="Configure Live AI Engine">
+      <span id="enginePillDot" class="dot muted"></span>
+      <span id="enginePillText">OFFLINE · HEURISTIC</span>
+    </button>
+    <button id="toggleCopilotBtn" class="btn" title="Toggle TRACE AI Copilot (Ctrl/Cmd+J)">
+      <span class="dot info"></span>
+      <span>AI Copilot</span>
+    </button>
+    <button id="openInjectBtn" class="btn">Inject Input</button>
+    <button id="toggleTraceBtn" class="btn">API Trace</button>
+    <button id="exportBtn" class="btn">Export Brief</button>
+    <button id="focusBtn" class="btn">Focus</button>
+  </div>
+</header>
+
+<div id="mainShell" class="copilot-hidden">
+  <div id="drawerBackdrop" class="hidden"></div>
+
+  <aside id="listPane">
+    <div class="pane-hdr">
+      <span id="listTitle">Inbox Queue</span>
+      <span id="listCount" class="mono">4</span>
+    </div>
+    <div id="listBody"></div>
+  </aside>
+
+  <div id="vSplitLeft" class="v-split" title="Drag to resize list pane"></div>
+
+  <div id="centerColumn">
+    <section id="mailView" class="view-pane">
+      <div class="mail-hdr">
+        <div class="mail-hdr-top">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;flex:1">
+            <h1 id="mailSubject" class="mail-subj"></h1>
+            <span id="mailVerdictChip" class="chip mono"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <button id="toggleXrayBtn" class="btn active">X-Ray Language</button>
+            <button id="runLiveAuditBtn" class="btn btn-info">Live AI Scan</button>
+            <button id="askCopilotMailBtn" class="btn">Ask Copilot</button>
+            <button id="toggleForensicBtn" class="btn">Inspect Forensics</button>
+          </div>
+        </div>
+        <div class="mail-meta">
+          <span>From: <strong id="mailFrom" class="mono" style="color:var(--text-primary);font-weight:500"></strong></span>
+          <span id="mailReplyWrap">Reply-To: <span id="mailReplyTo" class="mono" style="color:var(--crit-text);font-weight:500"></span></span>
+          <span id="mailAuthStrip" style="display:inline-flex;gap:6px;flex-wrap:wrap"></span>
+        </div>
+        <div class="risk-strip">
+          <div class="mono" style="display:flex;align-items:baseline;gap:4px">
+            <span id="mailFinalScore" style="font-size:1.35rem;font-weight:700">0</span>
+            <span style="color:var(--text-muted);font-size:0.88rem">/100</span>
+          </div>
+          <div class="risk-track"><div id="mailRiskFill" class="risk-fill" style="width:0%"></div></div>
+          <span id="mailScoreMeta" class="mono" style="font-size:0.84rem;color:var(--text-secondary)">Local Heuristic</span>
+        </div>
+      </div>
+
+      <div class="scroll-body">
+        <div class="reading-container">
+          <div class="card">
+            <div id="mailBodyText" class="mail-body-text"></div>
+            <div style="padding-top:10px;border-top:1px solid var(--border);font-size:0.95rem;color:var(--text-secondary)">
+              Embedded Link: <a id="mailAnchorLink" href="#" class="mail-link"></a>
+              <span style="margin-left:8px;font-size:0.82rem;color:var(--text-muted)">(Hover or click to inspect destination)</span>
+            </div>
+            <div id="mailLockoutContainer"></div>
+          </div>
+
+          <div id="forensicDrawer" class="card hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <h2 style="font-size:1.05rem;font-weight:600;color:var(--text-primary)">Forensic Breakdown &amp; Alignment</h2>
+              <span id="forensicEngineTag" class="chip mono">HEURISTIC</span>
+            </div>
+            <div id="forensicSummary" style="font-size:0.96rem;color:var(--text-secondary);line-height:1.6"></div>
+            <div id="forensicKvGrid" class="forensic-grid"></div>
+            <div id="forensicAnomalies" class="chip-row"></div>
+            <div>
+              <div class="field-lbl">Recommended Actions</div>
+              <ul id="forensicChecklist" class="checklist"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="messagesView" class="view-pane hidden">
+      <div class="chat-hdr">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0">
+          <div id="chatAvatar" class="avatar mono"></div>
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <h2 id="chatName" style="font-size:1.12rem;font-weight:600;color:var(--text-primary)"></h2>
+              <span id="chatRiskChip" class="chip mono"></span>
+            </div>
+            <div id="chatSub" class="mono" style="font-size:0.84rem;color:var(--text-secondary)"></div>
+          </div>
+        </div>
+        <div class="osc-panel">
+          <div style="text-align:right">
+            <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em">Coercion Signal</div>
+            <div id="coercionVal" class="mono" style="font-size:1.1rem;font-weight:700">0.00</div>
+          </div>
+          <div class="osc-wrap"><canvas id="oscCanvas"></canvas></div>
+        </div>
+      </div>
+
+      <div id="chatFeed"></div>
+
+      <div id="interceptStrip" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:0.9rem;font-weight:700;color:var(--crit-text);text-transform:uppercase;letter-spacing:0.04em">
+              Mid-Keystroke Credential Interceptor · <span id="interceptKind"></span>
+            </div>
+            <div style="font-size:0.92rem;color:var(--text-primary);margin-top:3px">Send is locked mid-type to prevent secret exposure. Redact or clear before replying.</div>
+          </div>
+          <span id="interceptMask" class="chip crit mono"></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="redactSecretBtn" class="btn btn-warn">Redact Secret</button>
+          <button id="clearSecretBtn" class="btn btn-crit">Clear Draft</button>
+          <button id="askInterceptBtn" class="btn btn-info">Ask Copilot</button>
+        </div>
+      </div>
+
+      <div class="composer-area">
+        <div id="chatQuickRow" class="chip-row"></div>
+        <div id="composerRow" class="composer-row">
+          <input id="chatInput" class="txt-in" style="flex:1" type="text" placeholder="Type a reply (try entering 482910 or a PIN to test interception)...">
+          <button id="chatSendBtn" class="btn-primary" style="height:42px;padding:0 18px">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sandboxView" class="view-pane hidden">
+      <div class="sb-bar">
+        <select id="sbTargetSelect" class="sel-in" style="max-width:250px"></select>
+        <div class="sb-url-box">
+          <span id="sbTlsChip" class="chip mono">UNTRUSTED</span>
+          <input id="sbUrlInput" class="mono" type="text" spellcheck="false" readonly>
+        </div>
+        <button id="sbResetBtn" class="btn">Reset</button>
+        <button id="sbReleaseBtn" class="btn-primary">Release AI Canary</button>
+      </div>
+      <div id="sbRedirectBar" class="mono" style="padding:8px 16px;border-bottom:1px solid var(--border);background:var(--bg-void);font-size:0.84rem;color:var(--text-secondary);overflow-x:auto;white-space:nowrap">
+        Redirect Chain: awaiting canary detonation...
+      </div>
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden">
+        <div id="sbViewport">
+          <div id="sbStage">
+            <div id="sbMount"></div>
+            <div id="canaryDot"></div>
+          </div>
+          <div id="sbSummaryCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span style="font-size:0.95rem;font-weight:600;color:var(--text-primary)">Canary Telemetry</span>
+              <span id="sbStatusChip" class="chip mono">IDLE</span>
+            </div>
+            <div id="sbFindingsText" style="color:var(--text-secondary);line-height:1.58">Click <strong style="color:var(--text-primary)">Release AI Canary</strong> to type watermarked honeypot credentials into the fake form and expose hidden exfiltration endpoints.</div>
+            <div id="sbEndpointBox" class="mono hidden" style="border-top:1px solid var(--border);padding-top:10px;font-size:0.84rem;color:var(--info-text);word-break:break-all;line-height:1.5"></div>
+          </div>
+        </div>
+        <div id="hSplitWire" class="h-split" title="Drag to resize wiretap strip"></div>
+        <div id="wirePane">
+          <div class="pane-hdr">
+            <span>Wiretap &amp; Packet Trace</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <button data-wf="all" class="preset-chip active" style="padding:2px 8px;font-size:0.8rem">All</button>
+              <button data-wf="warn" class="preset-chip" style="padding:2px 8px;font-size:0.8rem">Warn</button>
+              <button data-wf="exfil" class="preset-chip" style="padding:2px 8px;font-size:0.8rem">Exfil</button>
+              <button id="wirePauseBtn" class="btn" style="height:28px;font-size:0.8rem">Pause</button>
+              <button id="clearWireBtn" class="btn" style="height:28px;font-size:0.8rem">Clear</button>
+              <span id="wireCount" class="mono" style="font-size:0.8rem;color:var(--text-muted)">0</span>
+            </div>
+          </div>
+          <div id="wireFeed" class="mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="apiTraceDrawer" class="hidden">
+      <div class="pane-hdr">
+        <span>API Trace &amp; Telemetry</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="traceCount" class="mono" style="font-size:0.82rem;color:var(--text-muted)">0 calls</span>
+          <button id="clearTraceBtn" class="btn" style="height:28px;font-size:0.8rem">Clear</button>
+          <button id="closeTraceBtn" class="btn" style="height:28px;font-size:0.85rem">Close</button>
+        </div>
+      </div>
+      <div id="apiTraceBody" class="mono">
+        <table class="trace-table">
+          <thead><tr><th>Time</th><th>Type</th><th>Model / Engine</th><th>Status</th><th>Latency</th><th>Tokens</th></tr></thead>
+          <tbody id="apiTraceRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="vSplitRight" class="v-split" title="Drag to resize AI Copilot"></div>
+
+  <aside id="copilotPane">
+    <div class="cp-hdr">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap">
+        <span id="cpModeDot" class="dot info"></span>
+        <span style="font-size:0.98rem;font-weight:600;color:var(--text-primary)">TRACE AI Copilot</span>
+        <span id="cpModeBadge" class="chip mono">OFFLINE</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button id="cpClearBtn" class="btn" style="height:30px;padding:0 9px;font-size:0.82rem">Clear</button>
+        <button id="cpCloseBtn" class="btn" style="height:30px;padding:0 9px;font-size:0.85rem">✕</button>
+      </div>
+    </div>
+
+    <div class="cp-ctx-bar">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <span id="cpCtxChip" class="chip info" style="max-width:250px;overflow:hidden;text-overflow:ellipsis">CTX · Active Item</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;color:var(--text-primary);cursor:pointer">
+          <input id="cpAttachToggle" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--info-text)">
+          Attach Context
+        </label>
+      </div>
+      <div id="cpModelEcho" class="mono" style="font-size:0.8rem;color:var(--text-muted)">Grounded Offline Forensic Assistant</div>
+    </div>
+
+    <div id="cpMessages"></div>
+
+    <div id="cpChips" class="cp-chips"></div>
+
+    <div class="cp-composer">
+      <div class="cp-composer-row">
+        <textarea id="cpInput" class="txt-area" rows="2" placeholder="Ask why this is risky, inspect links, or draft a safe reply..."></textarea>
+        <button id="cpSendBtn" class="btn-primary" style="height:46px;padding:0 14px">Send</button>
+        <button id="cpStopBtn" class="btn btn-crit hidden" style="height:46px;padding:0 12px">Stop</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px">
+        <span>Enter to send · Shift+Enter newline</span>
+        <span id="cpFootHint">Ctrl+J toggle</span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div id="linkLens" class="popover hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
+    <span style="font-size:0.84rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-secondary)">Disguised Link Lens</span>
+    <span id="lensChip" class="chip mono"></span>
+  </div>
+  <div style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:4px">Display Text: <strong id="lensText" style="color:var(--text-primary)"></strong></div>
+  <div class="mono" style="font-size:0.84rem;color:var(--text-secondary);word-break:break-all;margin-bottom:10px">Destination: <span id="lensHref" style="color:var(--crit-text)"></span></div>
+  <div id="lensStats" class="mono" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--border);padding-top:9px;font-size:0.82rem;color:var(--text-secondary)"></div>
+  <div style="margin-top:10px;display:flex;justify-content:flex-end">
+    <button id="lensDetonateBtn" class="btn-primary" style="height:30px;font-size:0.84rem">Send to Sandbox</button>
+  </div>
+</div>
+
+<div id="xrayTip" class="popover hidden" style="max-width:300px;pointer-events:none">
+  <div id="xrayTipTitle" style="font-size:0.84rem;font-weight:700;color:var(--warn-text);margin-bottom:4px"></div>
+  <div id="xrayTipDesc" style="font-size:0.88rem;color:var(--text-primary);line-height:1.48"></div>
+</div>
+
+<div id="engineModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:1.1rem;font-weight:600">Live AI Engine Configuration</span>
+        <span id="modalEngineBadge" class="chip mono">OFFLINE</span>
+      </div>
+      <button data-close="engineModal" class="btn" style="height:30px">Close</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <span class="field-lbl">Select Provider</span>
+        <div class="chip-row" id="providerChips">
+          <button data-prov="offline" class="preset-chip active">Offline Heuristic</button>
+          <button data-prov="groq" class="preset-chip">Groq Cloud</button>
+          <button data-prov="gemini" class="preset-chip">Google Gemini</button>
+          <button data-prov="custom" class="preset-chip">Custom OpenAI-Compatible</button>
+        </div>
+      </div>
+
+      <div id="cfgRemoteFields" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label class="field-lbl" for="cfgBaseUrl">Endpoint Base URL</label>
+          <input id="cfgBaseUrl" class="txt-in mono" style="width:100%" type="text">
+        </div>
+        <div>
+          <label class="field-lbl" for="cfgApiKey">API Key (Memory-only by default)</label>
+          <div style="display:flex;gap:8px">
+            <input id="cfgApiKey" class="txt-in mono" style="flex:1" type="password" placeholder="Paste API key...">
+            <button id="toggleKeyVisBtn" class="btn">Show</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:0.86rem;color:var(--text-secondary);cursor:pointer">
+            <input id="cfgMemoryOnly" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--info-text)">
+            Keep API key in memory only
+          </label>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:8px;flex-wrap:wrap">
+            <label class="field-lbl" style="margin:0" for="cfgScanModel">Scanner Model ID</label>
+            <button id="fetchModelsBtn" class="btn" style="height:30px;font-size:0.82rem">Fetch Active Models</button>
+          </div>
+          <input id="cfgScanModel" class="txt-in mono" style="width:100%" type="text">
+          <div id="scanModelChips" class="chip-row" style="margin-top:7px"></div>
+          <select id="fetchedModelsSelect" class="sel-in mono hidden" style="width:100%;margin-top:7px"></select>
+        </div>
+        <div id="cfgChatModelWrap">
+          <label class="field-lbl" for="cfgChatModel">Copilot Chat Model Override</label>
+          <input id="cfgChatModel" class="txt-in mono" style="width:100%" type="text">
+          <div id="chatModelChips" class="chip-row" style="margin-top:7px"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <button id="testProbeBtn" class="btn btn-info">Test &amp; Benchmark</button>
+          <span id="probeStatus" class="mono" style="font-size:0.86rem;color:var(--text-secondary)"></span>
+        </div>
+        <div id="probeResult" class="hidden mono" style="font-size:0.84rem;background:var(--bg-void);border:1px solid var(--border);border-radius:7px;padding:10px;color:var(--text-secondary);white-space:pre-wrap"></div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button data-close="engineModal" class="btn">Cancel</button>
+      <button id="saveEngineBtn" class="btn-primary">Save &amp; Apply</button>
+    </div>
+  </div>
+</div>
+
+<div id="injectModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <span style="font-size:1.1rem;font-weight:600">Inject Custom Input</span>
+      <button data-close="injectModal" class="btn" style="height:30px">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="pill-group" id="injTypePills">
+        <button data-itype="email" class="mode-pill active">Email</button>
+        <button data-itype="message" class="mode-pill">SMS / DM</button>
+        <button data-itype="url" class="mode-pill">URL / Website</button>
+      </div>
+      <div>
+        <label class="field-lbl" for="injSender">Sender Address / Handle</label>
+        <input id="injSender" class="txt-in mono" style="width:100%" type="text" placeholder="alert@paypa1-secure.top">
+      </div>
+      <div>
+        <label class="field-lbl" for="injSubject">Subject (optional for SMS / URL)</label>
+        <input id="injSubject" class="txt-in" style="width:100%" type="text" placeholder="Urgent account verification">
+      </div>
+      <div>
+        <label class="field-lbl" for="injBody">Body Content or URL</label>
+        <textarea id="injBody" class="txt-area" style="width:100%" rows="5" placeholder="Paste any suspicious email, SMS/DM message, or URL..."></textarea>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button data-close="injectModal" class="btn">Cancel</button>
+      <button id="runInjectBtn" class="btn-primary">Analyze &amp; Open</button>
+    </div>
+  </div>
+</div>
+
+<div id="traceDetailModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <span id="tdTitle" class="mono" style="font-size:0.95rem;font-weight:600">Telemetry Payload</span>
+      <button data-close="traceDetailModal" class="btn" style="height:30px">Close</button>
+    </div>
+    <div class="modal-body">
+      <pre id="tdJson" class="mono" style="font-size:0.84rem;line-height:1.5;background:var(--bg-void);border:1px solid var(--border);border-radius:7px;padding:12px;overflow:auto;color:var(--text-primary);white-space:pre-wrap"></pre>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/forensics.js"></script>
+<script src="js/copilot.js"></script>
+<script src="js/mail.js"></script>
+<script src="js/messages.js"></script>
+<script src="js/sandbox.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
