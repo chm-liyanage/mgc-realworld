@@ -1,3 +1,5 @@
+Live Link - `https://chm-liyanage.github.io/mgc-realworld/`
+
 NOTE : API Keys wasnt inbuilt into the project itself, so you have to manually add API Keys because pushing API key into public github repo exposes it to automated scrapers within seconds and triggers secret-scanning alerts
 
 # TRACE — Active Phishing Shield & Autonomous Canary Sandbox
