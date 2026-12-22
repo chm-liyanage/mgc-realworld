@@ -56,4 +56,8 @@ TRACE uses pure HTML, CSS, and ordered classic JavaScript—no Node.js, bundler,
 
 ## Adding API Keys
 
-* **You can add your own api keys ( groq api, gemini api, etc.. ) 
+**You can add your own api keys ( groq api, gemini api, etc.. ) 
+
+## AI Usage
+
+**Used AI to make the readme fie and the project documentation**
