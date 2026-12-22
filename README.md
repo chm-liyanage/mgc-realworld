@@ -1,3 +1,5 @@
+NOTE : API Keys wasnt inbuilt into the project itself, so you have to manually add API Keys because pushing API key into public github repo exposes it to automated scrapers within seconds and triggers secret-scanning alerts
+
 # TRACE — Active Phishing Shield & Autonomous Canary Sandbox
 
 **TRACE** is an active, explainable AI phishing defense workstation that moves beyond passive "paste text and get a score" checkers. It embeds real-time protection directly inside a high-contrast **Mail & Messages client**, intercepts credentials **mid-keystroke**, and lets users safely detonate suspicious links inside the **MIRAGE Autonomous AI Canary Sandbox**—backed by a live, context-aware **TRACE AI Copilot**.
